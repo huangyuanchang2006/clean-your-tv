@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="500" viewBox="0 0 1080 500" role="img" aria-labelledby="title desc">
+<title id="title">Clean Your TV 家庭电视架构</title>
+<desc id="desc">U 盘直连电视，Kodi 本地播放。CleanYourTV 打开片库并按需启动 TV Timer。Kodi 通过电视本机接口加时和停止。家长用同一家庭网络的 iPhone Safari 访问电视提供的网页。</desc>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;text-anchor:middle;fill:#18314a;font-size:18px}
+.bold{font-weight:700;font-size:23px}.small{font-size:16px;fill:#405870}.blue{fill:#135bb0}.green{fill:#006c58}.light{fill:#fff}
+path,line{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:3}
+</style>
+<rect width="1080" height="500" rx="24" fill="#f4f7fa"/>
+<!-- Television enclosure and stand -->
+<path d="M540 422v28m-88 0h176" stroke="#203950" style="stroke-width:10"/>
+<rect x="218" y="36" width="644" height="386" rx="22" fill="#fff" stroke="#203950" stroke-width="7"/>
+<text x="540" y="78" class="bold">Android 电视</text>
+<rect x="258" y="100" width="564" height="68" rx="12" fill="#203950"/>
+<text x="540" y="142" class="bold light">CleanYourTV 桌面</text>
+<path d="M360 169v49m-7-7 7 7 7-7" stroke="#226cca"/>
+<path d="M720 169v49m-7-7 7 7 7-7" stroke="#09836b"/>
+<text x="413" y="200" class="small blue">打开片库</text>
+<text x="782" y="200" class="small green">按需计时</text>
+<rect x="258" y="229" width="204" height="151" rx="15" fill="#e8f2ff"/>
+<text x="360" y="269" class="bold blue">Kodi</text>
+<text x="360" y="304">总片库 · 筛选</text>
+<text x="360" y="335">播放 · 续播</text>
+<text x="360" y="363" class="small blue">选择「看完本集」</text>
+<rect x="618" y="229" width="204" height="151" rx="15" fill="#dff6ef"/>
+<text x="720" y="269" class="bold green">TV Timer</text>
+<text x="720" y="304">选人 · 倒计时</text>
+<text x="720" y="335">家长管理网页</text>
+<text x="720" y="363" class="small green">停止后回选人页</text>
+<path d="M477 304h126m-8-7 8 7-8 7" stroke="#203950"/>
+<text x="540" y="287" class="small">本机接口</text>
+<text x="540" y="334" class="small">加时 / 片尾停表</text>
+<!-- Direct USB input -->
+<g transform="translate(98 118)" stroke="#135bb0" stroke-width="4">
+<rect x="-20" y="0" width="40" height="32" rx="3" fill="#fff"/>
+<path d="M-8 10v7m16-7v7"/>
+<rect x="-32" y="30" width="64" height="79" rx="12" fill="#cfe4ff"/>
+<path d="M-8 93H8"/>
+</g>
+<text x="98" y="265" class="bold blue">U 盘</text>
+<path d="M45 304h208m-8-7 8 7-8 7" stroke="#226cca"/>
+<text x="105" y="338" class="blue">直插电视</text>
+<text x="105" y="367" class="small">保留原文件夹</text>
+<!-- Optional local control -->
+<g transform="translate(972 114)">
+<rect x="-34" width="68" height="114" rx="14" fill="#fff" stroke="#006c58" stroke-width="4"/>
+<path d="M-10 10H10m-9 92h18" stroke="#006c58" transform="translate(-4 0)"/>
+<circle cy="55" r="21" fill="#dff6ef" stroke="#09836b" stroke-width="3"/>
+<path d="M0 42v13l10 6" stroke="#006c58"/>
+</g>
+<text x="972" y="265" class="bold green">iPhone</text>
+<path d="M1035 304H827" stroke="#09836b" stroke-dasharray="7 7"/>
+<path d="M835 297l-8 7 8 7" stroke="#09836b"/>
+<text x="974" y="338" class="green">Safari · 家庭 Wi-Fi</text>
+<text x="974" y="367" class="small">查看 / 加时 / 停止</text>
+</svg>
