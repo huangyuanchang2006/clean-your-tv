@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="plugin.video.cytusb" name="USB 电影库" version="1.0.0" provider-name="CleanYourTV">
+  <requires><import addon="xbmc.python" version="3.0.0"/></requires>
+  <extension point="xbmc.python.pluginsource" library="wall.py"><provides>video</provides></extension>
+  <extension point="xbmc.service" library="service.py" start="startup"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Offline USB video wall</summary>
+    <description lang="en_GB">One local wall for removable storage on the family TV.</description>
+    <platform>android</platform>
+    <license>MIT</license>
+  </extension>
+</addon>

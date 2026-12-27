@@ -1,0 +1,163 @@
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java b/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
+index f59ca80..2828822 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
+@@ -291,6 +291,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+         for (ResolveInfo ri : found) {
+             if (ri.activityInfo == null) continue;
+             String pkg = ri.activityInfo.packageName;
++            // Check after all sources are merged, including saved shortcuts and new TV apps.
++            if (!LibraryApps.approvedHomePackage(pkg)) continue;
+             if (pkg.equals(ctx.getPackageName()) || !ri.activityInfo.exported
+                     || !LibraryApps.visible(tvPackages.contains(pkg), hidden.contains(pkg), added.contains(pkg), removed.contains(pkg))) continue;
+             ComponentName component = new ComponentName(pkg, ri.activityInfo.name);
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/Config.java b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
+index e1e849e..4c4ce14 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/Config.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
+@@ -695,6 +695,16 @@ final class Config {
+             glowStyle = string(json, "glow_style", glowStyle);
+             glassStyle = string(json, "glass_style", glassStyle);
+         }
++        // Keep alternate app surfaces closed even when the external theme is unavailable.
++        moduleCards = false;
++        library = false;
++        homeSettings = false;
++        topBarApps = Collections.emptyList();
++        showNetworkPill = false;
++        showInputsPill = true;
++        topMenu = false;
++        launcherSettingsButton = false;
++        settingsButtonPanel = false;
+         // A top-bar app is moved there, not copied: it leaves the grid.
+         for (String pkg : topBarApps) if (!hidden.contains(pkg)) hidden.add(pkg);
+         // A theme push or reset invalidates choices made on the TV. On first use, remember the
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/LibraryApps.java b/launcher/app/src/main/java/com/gathin/tvhome/LibraryApps.java
+index f2bdc2e..5001aff 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/LibraryApps.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/LibraryApps.java
+@@ -94,6 +94,11 @@ final class LibraryApps {
+         }
+     }
+ 
++    // Local family build. This filters shortcuts, not media or Android permissions.
++    static boolean approvedHomePackage(String pkg) {
++        return "org.xbmc.kodi".equals(pkg);
++    }
++
+     static boolean visible(boolean tvApp, boolean themeHidden, boolean explicitlyAdded) {
+         return visible(tvApp, themeHidden, explicitlyAdded, false);
+     }
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
+index 6737016..8d5672a 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
+@@ -144,6 +144,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     private AppAdapter adapter;
+     private RecyclerView grid;
+     private FrameLayout root;
++    private FamilyHome family;
+     private WallpaperPlayer wallpaperPlayer;
+     private GlassView glass;
+     private View ambient;
+@@ -430,6 +431,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+             // Updates send REMOVED followed by ADDED; keep the tile until the new APK is ready.
+             if (Intent.ACTION_PACKAGE_REMOVED.equals(intent.getAction())
+                     && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;
++            if (family != null) return;
+             // In the background this only marks the tiles stale; onResume rebuilds them once.
+             if (!tileRefresh.onPackagesChanged()) return;
+             reloadApps(false);
+@@ -1005,6 +1007,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+                     .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                     .build(), vpnCallback);
+         }
++        root.setVisibility(View.INVISIBLE);
++        root.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
++        family = new FamilyHome(this, this::showInputs, () -> open(systemIntent(Settings.ACTION_SETTINGS)));
++        addContentView(family, new ViewGroup.LayoutParams(-1, -1));
++        family.resetFocus();
+         // Not after recreate(): the launch intent survives it and would open the settings again.
+         if (savedInstanceState == null && !openLauncherSettingsIfAsked(getIntent()) && !openLibraryIfAsked(getIntent())) {
+             openInputsIfAsked(getIntent());
+@@ -1034,7 +1041,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     private boolean openInputsIfAsked(Intent intent) {
+         if (intent == null || !ACTION_VIEW_INPUTS.equals(intent.getAction())) return false;
+         setIntent(new Intent(Intent.ACTION_MAIN));
+-        View anchor = topMenu ? findViewById(R.id.btnSettings) : btnInputs;
++        View anchor = family != null ? family.inputButton() : topMenu ? findViewById(R.id.btnSettings) : btnInputs;
+         if (anchor.getVisibility() != View.VISIBLE) return true;
+         if (anchor.isLaidOut()) {
+             // Android 9 delivers a new intent to a paused activity with a brief resume and pause around it, and
+@@ -1095,6 +1102,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         if (openLibraryIfAsked(intent)) return;
+         if (openInputsIfAsked(intent)) return;
+         if (intent == null || !intent.hasCategory(Intent.CATEGORY_HOME)) return;
++        if (family != null) {
++            if (openPopup != null) openPopup.dismiss();
++            family.resetFocus();
++            return;
++        }
+         if (gameDay != null && !stopped) gameDay.read();
+         grid.scrollToPosition(0);
+         lastFocused = 0;
+@@ -1142,6 +1154,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         }
+         restartIdleClock();
+         promptsPaused = false;
++        if (family != null) {
++            if (!family.hasFocus() && openPopup == null) family.resetFocus();
++            return;
++        }
+         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
+         switch (tileRefresh.onResume(packagesChangedSinceRebuild())) {
+             case REBUILD:
+@@ -3438,7 +3454,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         }
+     }
+ 
+-    private void open(Intent i) {
++    void open(Intent i) {
+         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+         try {
+             startActivity(i);
+@@ -3543,7 +3559,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         // Read the switch, not the pill: show_inputs_pill=false hides the pill too, and there the list
+         // keeps its usual place.
+         boolean underGear = topMenu;
+-        View anchor = findViewById(underGear ? R.id.btnSettings : R.id.btnInputs);
++        View anchor = family != null ? family.inputButton() : findViewById(underGear ? R.id.btnSettings : R.id.btnInputs);
+         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
+         LinearLayout rows = panel.findViewById(R.id.rows);
+ 
+@@ -3733,7 +3749,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         popup.setWidth(Math.max(width, Math.min(panel.getMeasuredWidth(), (int) (360 * density))));
+ 
+         int alignment = getResources().getBoolean(R.bool.rtl_menu_bar) != underGear ? Gravity.END : Gravity.START;
+-        dropIn(popup, panel, anchor, alignment);
++        if (family != null) popup.showAtLocation(anchor, Gravity.CENTER, 0, 0);
++        else dropIn(popup, panel, anchor, alignment);
+         for (int i = 0; i < rows.getChildCount(); i++) {
+             View child = rows.getChildAt(i);
+             if (child.getVisibility() == View.VISIBLE && child.isFocusable()) { child.requestFocus(); break; }
+diff --git a/launcher/app/src/test/java/com/gathin/tvhome/LibraryAppsTest.java b/launcher/app/src/test/java/com/gathin/tvhome/LibraryAppsTest.java
+index a8ed90e..2251111 100644
+--- a/launcher/app/src/test/java/com/gathin/tvhome/LibraryAppsTest.java
++++ b/launcher/app/src/test/java/com/gathin/tvhome/LibraryAppsTest.java
+@@ -9,6 +9,16 @@ import java.util.Set;
+ import static org.junit.Assert.*;
+ 
+ public class LibraryAppsTest {
++    @Test public void homeAcceptsOnlyTheExactKodiPackage() {
++        assertTrue(LibraryApps.approvedHomePackage("org.xbmc.kodi"));
++        assertFalse(LibraryApps.approvedHomePackage("org.xbmc.kodi.extra"));
++        assertFalse(LibraryApps.approvedHomePackage("com.xiaomi.mitv.mediaexplorer"));
++        assertFalse(LibraryApps.approvedHomePackage("com.ktcp.video"));
++        assertFalse(LibraryApps.approvedHomePackage("com.xiaodianshi.tv.yst"));
++        assertFalse(LibraryApps.approvedHomePackage("com.example.future.install"));
++        assertFalse(LibraryApps.approvedHomePackage(null));
++    }
++
+     @Test public void thePillHidesOnlyWhileTheTopBarButtonIsAWayIn() {
+         assertTrue(LibraryApps.showPill(true, false, true));
+         assertTrue(LibraryApps.showPill(true, true, true));

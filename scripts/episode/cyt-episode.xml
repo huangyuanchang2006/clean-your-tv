@@ -1,0 +1,18 @@
+<keymap>
+  <FullscreenVideo>
+    <keyboard>
+      <return mod="longpress">SetProperty(CYT.Episode,toggle,home)</return>
+      <enter mod="longpress">SetProperty(CYT.Episode,toggle,home)</enter>
+      <menu>SetProperty(CYT.Episode,toggle,home)</menu>
+      <c>SetProperty(CYT.Episode,toggle,home)</c>
+    </keyboard>
+    <remote><menu>SetProperty(CYT.Episode,toggle,home)</menu></remote>
+  </FullscreenVideo>
+  <VideoOSD>
+    <keyboard><menu>SetProperty(CYT.Episode,toggle,home)</menu></keyboard>
+  </VideoOSD>
+  <Videos>
+    <keyboard><menu>SendClick(19)</menu></keyboard>
+    <remote><menu>SendClick(19)</menu></remote>
+  </Videos>
+</keymap>

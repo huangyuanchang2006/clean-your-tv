@@ -1,0 +1,67 @@
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/LibraryApps.java b/launcher/app/src/main/java/com/gathin/tvhome/LibraryApps.java
+--- a/launcher/app/src/main/java/com/gathin/tvhome/LibraryApps.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/LibraryApps.java
+@@ -94,6 +94,11 @@
+         }
+     }
+ 
++    // Local family build. This filters shortcuts, not media or Android permissions.
++    static boolean approvedHomePackage(String pkg) {
++        return "org.jellyfin.androidtv".equals(pkg);
++    }
++
+     static boolean visible(boolean tvApp, boolean themeHidden, boolean explicitlyAdded) {
+         return visible(tvApp, themeHidden, explicitlyAdded, false);
+     }
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java b/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
+--- a/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
+@@ -291,6 +291,8 @@
+         for (ResolveInfo ri : found) {
+             if (ri.activityInfo == null) continue;
+             String pkg = ri.activityInfo.packageName;
++            // Check after all sources are merged, including saved shortcuts and new TV apps.
++            if (!LibraryApps.approvedHomePackage(pkg)) continue;
+             if (pkg.equals(ctx.getPackageName()) || !ri.activityInfo.exported
+                     || !LibraryApps.visible(tvPackages.contains(pkg), hidden.contains(pkg), added.contains(pkg), removed.contains(pkg))) continue;
+             ComponentName component = new ComponentName(pkg, ri.activityInfo.name);
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/Config.java b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
+--- a/launcher/app/src/main/java/com/gathin/tvhome/Config.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
+@@ -695,6 +695,16 @@
+             glowStyle = string(json, "glow_style", glowStyle);
+             glassStyle = string(json, "glass_style", glassStyle);
+         }
++        // Keep alternate app surfaces closed even when the external theme is unavailable.
++        moduleCards = false;
++        library = false;
++        homeSettings = false;
++        topBarApps = Collections.emptyList();
++        showNetworkPill = false;
++        showInputsPill = true;
++        topMenu = false;
++        launcherSettingsButton = false;
++        settingsButtonPanel = false;
+         // A top-bar app is moved there, not copied: it leaves the grid.
+         for (String pkg : topBarApps) if (!hidden.contains(pkg)) hidden.add(pkg);
+         // A theme push or reset invalidates choices made on the TV. On first use, remember the
+diff --git a/launcher/app/src/test/java/com/gathin/tvhome/LibraryAppsTest.java b/launcher/app/src/test/java/com/gathin/tvhome/LibraryAppsTest.java
+--- a/launcher/app/src/test/java/com/gathin/tvhome/LibraryAppsTest.java
++++ b/launcher/app/src/test/java/com/gathin/tvhome/LibraryAppsTest.java
+@@ -9,6 +9,16 @@
+ import static org.junit.Assert.*;
+ 
+ public class LibraryAppsTest {
++    @Test public void homeAcceptsOnlyTheExactJellyfinTvPackage() {
++        assertTrue(LibraryApps.approvedHomePackage("org.jellyfin.androidtv"));
++        assertFalse(LibraryApps.approvedHomePackage("org.jellyfin.androidtv.extra"));
++        assertFalse(LibraryApps.approvedHomePackage("com.xiaomi.mitv.mediaexplorer"));
++        assertFalse(LibraryApps.approvedHomePackage("com.ktcp.video"));
++        assertFalse(LibraryApps.approvedHomePackage("com.xiaodianshi.tv.yst"));
++        assertFalse(LibraryApps.approvedHomePackage("com.example.future.install"));
++        assertFalse(LibraryApps.approvedHomePackage(null));
++    }
++
+     @Test public void thePillHidesOnlyWhileTheTopBarButtonIsAWayIn() {
+         assertTrue(LibraryApps.showPill(true, false, true));
+         assertTrue(LibraryApps.showPill(true, true, true));

@@ -1,0 +1,33 @@
+{
+  "dock_apps": [
+    "org.xbmc.kodi"
+  ],
+  "fill_dock": false,
+  "hidden_apps": [
+    "com.ktcp.video",
+    "com.xiaodianshi.tv.yst",
+    "com.duokan.videodaily",
+    "com.mitv.shoplugin",
+    "com.xiaomi.mitv.appstore",
+    "com.xiaomi.mitv.mediaexplorer",
+    "org.jellyfin.androidtv"
+  ],
+  "app_library": false,
+  "library_apps": [],
+  "module_cards": false,
+  "show_network_pill": false,
+  "show_inputs_pill": true,
+  "show_greeting": false,
+  "show_home_settings_shortcut": false,
+  "reorder_button": false,
+  "tile_menu": false,
+  "top_bar_apps": [],
+  "live_tv_package": "",
+  "input_action": "com.xiaomi.mitv.tvplayer.EXTSRC_PLAY",
+  "input_sources": [
+    "HW5=23",
+    "HW6=24",
+    "HW7=25",
+    "HW1=2"
+  ]
+}

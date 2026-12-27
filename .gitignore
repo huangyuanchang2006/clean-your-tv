@@ -1,0 +1,26 @@
+/英语媒体库/
+/build/
+/.local/
+/backup/
+*.apk
+
+__pycache__/
+.DS_Store
+
+# Local credentials, device state, captures and media
+.env
+.env.*
+*.keystore
+*.jks
+*.pem
+*.key
+*.p12
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.mp4
+*.mkv
+*.strm
+accounts.json
+adbkey*
